@@ -420,6 +420,10 @@ fn copy_tree_to_dir(tree: Tree<'_>, working_dir: &Path) -> anyhow::Result<()> {
             let blob = entry.object()?.into_blob();
             let file_path = working_dir.join(filename.to_str()?);
             std::fs::write(file_path, &blob.data)?;
+        } else if EntryKind::Link == entry.mode().into() {
+            let blob = entry.object()?.into_blob();
+            let link_path = working_dir.join(filename.to_str()?);
+            symlink(blob.data.to_str()?, &link_path)?;
         } else if entry.mode().is_tree() {
             let tree = entry.object()?.peel_to_tree()?;
             let dir_path = working_dir.join(filename.to_str()?);
